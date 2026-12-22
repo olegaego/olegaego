@@ -1,0 +1,3 @@
+uharfbuzz
+fonttools
+pillow

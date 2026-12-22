@@ -1,0 +1,19 @@
+name: count
+on:
+  schedule: [{cron: '17 19 * * *'}]  # раз в сутки, 00:17 по Алматы
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install -q -r requirements.txt && python count.py && python build.py
+        working-directory: .github/src
+      - run: |
+          git diff --quiet -- .github/src/count.json && exit 0   # число прежнее: коммита нет
+          git add .github/src/count.json assets
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "axagent: свежий счётчик"
+          git push -q
